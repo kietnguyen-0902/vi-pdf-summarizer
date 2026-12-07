@@ -1,0 +1,17 @@
+{
+  "teacher_model": "Qwen/Qwen2.5-32B-Instruct-AWQ",
+  "sft": {
+    "tag": "sft_raw",
+    "total": 25000,
+    "newly_labeled": 24500,
+    "samples_per_sec": 2.34,
+    "elapsed_sec": 10485.4
+  },
+  "test_ref": {
+    "tag": "pdf_test_ref",
+    "total": 300,
+    "newly_labeled": 300,
+    "samples_per_sec": 2.43,
+    "elapsed_sec": 123.7
+  }
+}

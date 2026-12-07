@@ -1,0 +1,13 @@
+{
+  "docs_scanned": 15267,
+  "unique_pdf_urls": 13235,
+  "sft_count": 25000,
+  "grpo_count": 3000,
+  "test_count": 2000,
+  "extractors": {
+    "docling": 19851,
+    "rolmOCR": 11699
+  },
+  "avg_words_sft": 487.9,
+  "elapsed_sec": 312.6
+}

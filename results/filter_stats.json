@@ -1,0 +1,20 @@
+{
+  "raw_input_count": 25000,
+  "tier1_strict_passed": 20016,
+  "tier2_num_clean_pool": 2322,
+  "tier3_rejected": 2662,
+  "tier2_used_to_topup": 0,
+  "gold_total": 20000,
+  "sft_train_count": 19000,
+  "sft_val_count": 1000,
+  "pdf_test_ref_count": 300,
+  "grpo_prompt_count": 3000,
+  "raw_avg_evise_F": 0.7423,
+  "gold_avg_evise_F": 0.7468,
+  "gold_avg_evise_C": 0.8752,
+  "gold_avg_evise_R": 0.6084,
+  "gold_avg_faithfulness": 0.9964,
+  "gold_num_verified_pct": 100.0,
+  "gold_avg_copy_4gram_pct": 20.4,
+  "elapsed_sec": 347.8
+}

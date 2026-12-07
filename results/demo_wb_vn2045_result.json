@@ -1,0 +1,23 @@
+{
+  "input_path": "/content/sample_wb_vn2045.pdf",
+  "num_pages": 5,
+  "routes": [
+    "vlm_ocr",
+    "vlm_ocr",
+    "vlm_ocr",
+    "digital_fast",
+    "vlm_ocr"
+  ],
+  "style": "structured",
+  "model_path": "/content/drive/MyDrive/vi_pdf_summarizer_v2_project/checkpoints/qwen2.5_7b_grpo_lora",
+  "mode": "single_pass",
+  "summary": "Báo cáo \"Việt Nam 2045\" tập trung vào việc xây dựng thể chế cho tương lai thu nhập cao của Việt Nam. Báo cáo phân tích các thể chế hiện tại và đề xuất những cải cách cần thiết để thúc đẩy tăng trưởng kinh tế. Các phần chính của báo cáo bao gồm: mục tiêu về thể chế, những thể chế bổ sung thị trường và điều kiện thị trường, tăng cường năng lực và trách nhiệm giải trình của nhà nước, và cuối cùng là các ưu tiên để đạt được tiến bộ thể chế nhằm đưa Việt Nam trở thành quốc gia có thu nhập cao. Báo cáo cũng cung cấp các phụ lục đánh giá tác động chính sách và tài liệu tham khảo.",
+  "faithfulness_score": 1.0,
+  "verified_numbers": true,
+  "verified_entities": true,
+  "unverified_numbers": [],
+  "unverified_entities": [],
+  "copy_4gram_ratio": 0.288,
+  "rerank_candidates_checked": 4,
+  "retries_used": 0
+}
