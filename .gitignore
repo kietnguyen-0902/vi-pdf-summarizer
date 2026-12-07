@@ -1,0 +1,63 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+
+# Secrets & Local Config
+.env
+.env.local
+*.pem
+*.key
+
+# Model Weights, Checkpoints & Large Datasets (host on Hugging Face Hub / Drive)
+checkpoints/
+data/
+metrics/
+charts/
+inference_demo/
+smoke_test/
+unsloth_compiled_cache/
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.gguf
+*.jsonl
+*.parquet
+*.arrow
+
+# Notebooks & IDE
+.ipynb_checkpoints/
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

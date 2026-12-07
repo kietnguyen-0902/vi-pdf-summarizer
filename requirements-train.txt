@@ -1,0 +1,13 @@
+# ==============================================================================
+# Full Training, Teacher Distillation, Online GRPO & Evaluation Dependencies
+# Install: pip install -r requirements.txt -r requirements-train.txt
+# ==============================================================================
+-r requirements.txt
+
+datasets>=2.21.0
+trl>=0.12.0
+vllm>=0.6.3
+rouge-score>=0.1.2
+matplotlib>=3.8.0
+tqdm>=4.66.0
+pytest>=8.0.0
