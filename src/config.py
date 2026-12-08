@@ -40,6 +40,7 @@ class PipelineConfigV2:
     teacher_model_name: str = "Qwen/Qwen2.5-32B-Instruct-AWQ"
     teacher_alt_fast_model: str = "Qwen/Qwen3-30B-A3B-GPTQ-Int4"
     base_model_name: str = "unsloth/Qwen2.5-7B-Instruct"
+    hf_adapter_repo: str = "KietNguyen-92/vi-pdf-summarizer-qwen25-7b-grpo"
     verifier_model_name: str = "phuongntc/Multi_EvalSumViet2"
 
     # OCR Models (benchmarked on World Bank VN 2045 at 250 DPI)

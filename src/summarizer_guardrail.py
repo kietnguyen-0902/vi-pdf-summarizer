@@ -101,6 +101,12 @@ class VietnamesePDFSummarizerV2:
             return grpo_dir
         if os.path.isfile(os.path.join(sft_dir, "adapter_config.json")):
             return sft_dir
+        if self.cfg.hf_adapter_repo:
+            print(
+                f"[SUMMARIZER] No local checkpoint found. Using Hugging Face Hub adapter: "
+                f"{self.cfg.hf_adapter_repo}"
+            )
+            return self.cfg.hf_adapter_repo
         print("[WARN] No fine-tuned LoRA checkpoint found. Falling back to base model.")
         return self.cfg.base_model_name
 

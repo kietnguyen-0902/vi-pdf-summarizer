@@ -3,9 +3,12 @@
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-BF16%20%7C%204--bit-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Hugging Face Weights](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model%20Weights-FFD21E)](https://huggingface.co/KietNguyen-92/vi-pdf-summarizer-qwen25-7b-grpo)
 [![Base Model](https://img.shields.io/badge/LLM-Qwen2.5--7B--Instruct-6C3CE9)](https://huggingface.co/unsloth/Qwen2.5-7B-Instruct)
 [![OCR Model](https://img.shields.io/badge/OCR-Qwen2.5--VL--3B-0284C7)](https://huggingface.co/Qwen/Qwen2.5-VL-3B-Instruct)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+> **Trọng số LoRA chính thức trên Hugging Face Hub:** [`KietNguyen-92/vi-pdf-summarizer-qwen25-7b-grpo`](https://huggingface.co/KietNguyen-92/vi-pdf-summarizer-qwen25-7b-grpo) *(Public, tự động tải khi khởi chạy Backend hoặc CLI — không cần tải thủ công).*
 
 Hệ thống tóm tắt tài liệu **PDF & ảnh chụp trang tài liệu tiếng Việt** đầu-cuối hướng tới độ trung thực số liệu cao (`99.11% Factuality`, `99.50%` không bịa số liệu), kết hợp **Smart PDF Router**, **tự động cắt nắn ảnh chụp (`Auto-Crop/Deskew`)**, **OCR đa phương thức (`Qwen2.5-VL-3B-Instruct`)**, mô hình ngôn ngữ lớn **`Qwen2.5-7B-Instruct` tinh chỉnh BF16 LoRA SFT + Online GRPO 4 cổng thưởng**, và **hàng rào hậu kiểm Guardrail 3 lớp**.
 
@@ -69,6 +72,7 @@ vi-pdf-summarizer/
 ├── notebooks/
 │   └── colab_training_pipeline.ipynb # Notebook Colab tái lập toàn bộ huấn luyện trên A100 40GB
 ├── assets/                         # Sơ đồ kiến trúc & biểu đồ đánh giá
+├── results/                        # Số liệu đánh giá JSON/CSV chính thức & mẫu đầu ra Demo World Bank
 ├── cli.py                          # Giao diện dòng lệnh (`selftest`, `infer`, `sft`, `grpo`, `eval`)
 ├── requirements.txt                # Thư viện gọn nhẹ cho suy luận & Backend API
 ├── requirements-train.txt          # Thư viện đầy đủ cho huấn luyện & đánh giá
@@ -101,22 +105,16 @@ python tests/test_core.py
 ```
 
 ### Bước 3: Cấu hình trọng số LoRA đã huấn luyện (`qwen2.5_7b_grpo_lora`)
-Trọng số LoRA (`adapter_model.safetensors`, ~308 MB) **không lưu trong Git** mà được nạp từ Hugging Face Hub hoặc thư mục cục bộ:
+Trọng số LoRA (`adapter_model.safetensors`, ~308 MB) đã được phát hành công khai trên Hugging Face Hub tại **[`KietNguyen-92/vi-pdf-summarizer-qwen25-7b-grpo`](https://huggingface.co/KietNguyen-92/vi-pdf-summarizer-qwen25-7b-grpo)** và **cấu hình sẵn mặc định** trong `.env.example` cũng như `src/config.py`:
 
 ```bash
 cp .env.example .env
 ```
-Chỉnh biến `ADAPTER_PATH` trong tệp `.env`:
-- **Từ Hugging Face Hub (khuyên dùng):**
-  ```env
-  ADAPTER_PATH=<hf-username>/vi-pdf-summarizer-qwen25-7b-grpo
-  HF_TOKEN=hf_...   # chỉ cần nếu repo đặt Private
-  ```
-- **Hoặc từ thư mục tải về cục bộ (từ Google Drive):**
-  ```env
-  ADAPTER_PATH=./checkpoints/qwen2.5_7b_grpo_lora
-  ```
-  *(Thư mục chỉ cần 5 tệp: `adapter_model.safetensors`, `adapter_config.json`, `chat_template.jinja`, `tokenizer.json`, `tokenizer_config.json`)*.
+Tệp `.env` đã trỏ sẵn tới repo công khai (không cần `HF_TOKEN`):
+```env
+ADAPTER_PATH=KietNguyen-92/vi-pdf-summarizer-qwen25-7b-grpo
+```
+*(Nếu muốn dùng trọng số tải sẵn offline, chỉ cần đổi `ADAPTER_PATH=./checkpoints/qwen2.5_7b_grpo_lora`.)*
 
 ### Bước 4: Khởi chạy FastAPI Demo Server
 ```bash
@@ -174,11 +172,11 @@ curl -X POST "http://localhost:8000/api/v1/summarize-text" \
 
 ### Chạy suy luận trực tiếp bằng CLI
 ```bash
-# Tóm tắt PDF nhiều trang
-python cli.py --mode infer --pdf path/to/report.pdf --adapter <ADAPTER_PATH> --style structured
+# Tóm tắt PDF nhiều trang (tự động nạp KietNguyen-92/vi-pdf-summarizer-qwen25-7b-grpo từ Hugging Face)
+python cli.py --mode infer --pdf path/to/report.pdf --style structured
 
 # Tóm tắt ảnh chụp điện thoại (tự động cắt nền & nắn thẳng trang giấy)
-python cli.py --mode infer --pdf path/to/photo.png --adapter <ADAPTER_PATH> --style structured
+python cli.py --mode infer --pdf path/to/photo.png --style structured
 ```
 
 ### Tái lập toàn bộ quá trình huấn luyện (A100 40GB)
