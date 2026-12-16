@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import asyncio
 from contextlib import asynccontextmanager
+import gc
 import os
 from pathlib import Path
 import tempfile
@@ -196,23 +197,26 @@ async def summarize_document(
             tmp_path = tmp.name
 
         def _run_doc_pipeline():
-            if ext in IMAGE_EXTENSIONS:
-                extracted_md = engine.router.parse_image_file(tmp_path, auto_crop=auto_crop)
-                num_pages = 1
-                routes = ["image_vlm_ocr" if extracted_md.strip() else "blank_skipped"]
-            else:
-                parsed = engine.router.parse_pdf(
-                    tmp_path,
-                    force_vlm_all=force_vlm_all,
-                    auto_crop=auto_crop,
-                )
-                extracted_md = parsed.hybrid_markdown
-                num_pages = parsed.num_pages
-                routes = [p.route for p in parsed.pages]
+            import torch
 
-            # Free VLM OCR VRAM on <= 20GB GPUs before LLM generation
-            if engine.vram_gb < 22.0:
-                engine.router.unload_ocr()
+            try:
+                if ext in IMAGE_EXTENSIONS:
+                    extracted_md = engine.router.parse_image_file(tmp_path, auto_crop=auto_crop)
+                    num_pages = 1
+                    routes = ["image_vlm_ocr" if extracted_md.strip() else "blank_skipped"]
+                else:
+                    parsed = engine.router.parse_pdf(
+                        tmp_path,
+                        force_vlm_all=force_vlm_all,
+                        auto_crop=auto_crop,
+                    )
+                    extracted_md = parsed.hybrid_markdown
+                    num_pages = parsed.num_pages
+                    routes = [p.route for p in parsed.pages]
+            finally:
+                # Free VLM OCR VRAM on <= 24GB GPUs (T4 16GB, L4 22GB) before LLM generation
+                if engine.vram_gb < 26.0:
+                    engine.router.unload_ocr()
 
             if not extracted_md.strip():
                 raise HTTPException(
@@ -220,11 +224,16 @@ async def summarize_document(
                     detail="No readable Vietnamese text found (document appears blank or unreadable).",
                 )
 
-            res = engine.summarizer.summarize(
-                extracted_md,
-                style=style,
-                use_reranking=use_reranking,
-            )
+            try:
+                res = engine.summarizer.summarize(
+                    extracted_md,
+                    style=style,
+                    use_reranking=use_reranking,
+                )
+            finally:
+                gc.collect()
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
             return res, num_pages, routes
 
         async with engine.gpu_lock:
