@@ -19,6 +19,7 @@ from typing import List, Literal, Optional
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -131,7 +132,7 @@ cors_origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "*").split(",") if 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins,
-    allow_credentials=True,
+    allow_credentials=("*" not in cors_origins),
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -194,7 +195,7 @@ async def summarize_document(
             tmp.write(content)
             tmp_path = tmp.name
 
-        async with engine.gpu_lock:
+        def _run_doc_pipeline():
             if ext in IMAGE_EXTENSIONS:
                 extracted_md = engine.router.parse_image_file(tmp_path, auto_crop=auto_crop)
                 num_pages = 1
@@ -224,6 +225,10 @@ async def summarize_document(
                 style=style,
                 use_reranking=use_reranking,
             )
+            return res, num_pages, routes
+
+        async with engine.gpu_lock:
+            res, num_pages, routes = await run_in_threadpool(_run_doc_pipeline)
 
         return SummarizeResponse(
             summary=res.summary,
@@ -253,7 +258,8 @@ async def summarize_raw_text(payload: TextSummarizeRequest) -> SummarizeResponse
 
     t0 = time.time()
     async with engine.gpu_lock:
-        res = engine.summarizer.summarize(
+        res = await run_in_threadpool(
+            engine.summarizer.summarize,
             payload.text,
             style=payload.style,
             use_reranking=payload.use_reranking,
