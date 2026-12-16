@@ -361,7 +361,19 @@ class VLMDocumentParser:
                     self.is_paddle_senocr_family = True
                 else:
                     self.processor = AutoProcessor.from_pretrained(cand)
-                    self.model = loader_cls.from_pretrained(cand, dtype=dtype).to(self.device).eval()
+                    if self.device == "cuda":
+                        self.model = loader_cls.from_pretrained(
+                            cand,
+                            dtype=dtype,
+                            low_cpu_mem_usage=True,
+                            device_map={"": 0},
+                        ).eval()
+                    else:
+                        self.model = loader_cls.from_pretrained(
+                            cand,
+                            dtype=dtype,
+                            low_cpu_mem_usage=True,
+                        ).to(self.device).eval()
                     self.is_paddle_senocr_family = False
 
                 self.active_model_name = cand
