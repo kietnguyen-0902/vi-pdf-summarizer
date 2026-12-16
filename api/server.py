@@ -82,7 +82,7 @@ class _EngineHolder:
         import torch
 
         from src.config import get_default_config
-        from src.pdf_router_ocr import SmartPDFRouter
+        from src.pdf_router_ocr import SmartPDFProcessor
         from src.summarizer_guardrail import VietnamesePDFSummarizerV2
 
         self.cfg = get_default_config()
@@ -94,7 +94,7 @@ class _EngineHolder:
             self.vram_gb = round(torch.cuda.get_device_properties(0).total_memory / (1024**3), 2)
 
         adapter_path = os.getenv("ADAPTER_PATH", "").strip() or None
-        self.router = SmartPDFRouter(cfg=self.cfg)
+        self.router = SmartPDFProcessor(cfg=self.cfg)
         self.summarizer = VietnamesePDFSummarizerV2(cfg=self.cfg, adapter_path=adapter_path)
 
     def shutdown(self) -> None:
