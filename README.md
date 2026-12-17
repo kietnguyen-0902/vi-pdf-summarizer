@@ -194,8 +194,16 @@ python cli.py --mode eval         # Đánh giá 3 giai đoạn trên 200 trang P
 
 ---
 
-## 6. Ghi nhận & Giấy phép
+## 6. Nhóm thực hiện, Ghi nhận & Giấy phép
 
+### Thành viên nhóm (ĐHBK Hà Nội — SOICT)
+| Họ và tên | MSSV |
+|---|---|
+| Nguyễn Trần Tuấn Kiệt | `202416257` |
+| Nguyễn Trung Kiên | `202416250` |
+| Nguyễn Văn Long | `20235144` |
+
+### Ghi nhận & Giấy phép
 - **Mô hình nền & OCR:** `Qwen/Qwen2.5-7B-Instruct`, `Qwen/Qwen2.5-32B-Instruct-AWQ`, `Qwen/Qwen2.5-VL-3B-Instruct` (Qwen Team).
 - **Nguồn ngữ liệu PDF:** `HuggingFaceFW/finepdfs-edu` (`vie_Latn`).
 - **Bộ chấm ngữ nghĩa đa tiêu chí:** `phuongntc/Multi_EvalSumViet2` (EViSE, IEEE Access 2026).
