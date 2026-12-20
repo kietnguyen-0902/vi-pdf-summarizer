@@ -60,7 +60,12 @@ Hệ thống tách biệt rõ **Phân hệ huấn luyện ngoại tuyến (GĐ 0
 ```text
 vi-pdf-summarizer/
 ├── api/
-│   └── server.py                   # FastAPI Backend sẵn dùng (Swagger UI /docs, GPU Lock, Singleton lifespan)
+│   └── server.py                   # FastAPI Backend sẵn dùng (Swagger UI /docs, GPU Lock, CORS, Singleton lifespan)
+├── frontend/
+│   ├── index.html                  # Giao diện Web demo tĩnh (HTML/CSS/JS thuần, không cần Node/build)
+│   ├── styles.css                  # Kiểu dáng giao diện 2 cột & thẻ chỉ số Guardrail
+│   ├── app.js                      # Logic gọi API, timeout 180s, đồng hồ chờ & hiển thị routes từng trang
+│   └── README.md                   # Ghi chú cấu hình nhanh cho Frontend
 ├── src/
 │   ├── config.py                   # Cấu hình trung tâm (prompts, OCR, LoRA, GRPO, Guardrail)
 │   ├── text_utils.py               # Chuẩn hóa tiếng Việt NFC/dấu thanh, kiểm chứng số liệu & thực thể
@@ -70,6 +75,7 @@ vi-pdf-summarizer/
 ├── tests/
 │   └── test_core.py                # Unit test chạy nhanh trên CPU
 ├── notebooks/
+│   ├── demo_api_server.ipynb       # Notebook Colab bật nhanh FastAPI Backend + Ngrok cho Demo Web
 │   └── colab_training_pipeline.ipynb # Notebook Colab tái lập toàn bộ huấn luyện trên A100 40GB
 ├── assets/                         # Sơ đồ kiến trúc & biểu đồ đánh giá
 ├── results/                        # Số liệu đánh giá JSON/CSV chính thức & mẫu đầu ra Demo World Bank
@@ -82,7 +88,34 @@ vi-pdf-summarizer/
 
 ---
 
-## 4. Hướng dẫn cài đặt & tích hợp cho Backend Developer
+## 4. Hướng dẫn chạy Demo Web đầu-cuối (Colab GPU + Frontend Local)
+
+Đây là cách nhanh nhất để demo đầy đủ giao diện Web (kéo thả PDF/ảnh chụp, dán văn bản, xem bản tóm tắt & các chỉ số Guardrail) mà **máy cá nhân không cần GPU**:
+
+### Bước 1: Khởi chạy Backend AI trên Google Colab
+1. Tải notebook [notebooks/demo_api_server.ipynb](notebooks/demo_api_server.ipynb) lên Google Colab.
+2. Vào **Runtime → Change runtime type** → chọn **GPU** (`L4` ưu tiên, hoặc `T4` / `A100`) và bật **High-RAM** (nếu dùng Colab Pro).
+3. Lấy `Authtoken` miễn phí tại [dashboard.ngrok.com/get-started/your-authtoken](https://dashboard.ngrok.com/get-started/your-authtoken), lưu vào **Colab Secrets** với tên `NGROK_AUTHTOKEN` *(hoặc dán trực tiếp vào biến `NGROK_AUTHTOKEN` ở Cell 2)*.
+4. Chạy lần lượt **Cell 1** *(clone repo & cài thư viện, ~2–3 phút)* → **Cell 2** *(tải model & mở tunnel, ~2–3 phút)*.
+5. Khi thấy `SERVER READY`, copy đường dẫn Ngrok được in ra (dạng `https://xxxx.ngrok-free.dev`).
+
+### Bước 2: Mở giao diện Web trên máy cá nhân (không cần cài Node)
+```bash
+git clone https://github.com/kietnguyen-0902/vi-pdf-summarizer.git
+cd vi-pdf-summarizer
+python3 -m http.server 5173 -d frontend
+```
+Mở trình duyệt tại **`http://localhost:5173`**, dán đường dẫn Ngrok vừa copy vào ô **API Base URL** ở thanh tiêu đề *(URL được tự động lưu trên trình duyệt)*.
+
+### Bước 3: Chạy thử & lưu ý khi trình diễn
+- **Warmup trước 1 lượt:** Nên chạy thử trước 1 ảnh (ví dụ `assets/benchmark_comparison.jpg`) để model OCR `Qwen2.5-VL-3B` được nạp sẵn vào bộ nhớ GPU trước khi demo.
+- **Tối ưu tốc độ:** Tắt công tắc **Xếp hạng Best-of-4 (`use_reranking`)** khi cần phản hồi nhanh gấp ~3× (~10–25 giây) mà vẫn giữ nguyên Guardrail kiểm chứng số liệu.
+- **Gợi ý tài liệu demo:** PDF văn bản số chạy nhanh nhiều trang nhờ `PyMuPDF` (`digital_fast`); với PDF 100% ảnh chụp/scan nên dùng 1–4 trang mỗi lần để đảm bảo nằm gọn trong ngưỡng timeout 180 giây của trình duyệt.
+- **Sau khi demo xong:** Ngắt kết nối runtime trên Colab (**Runtime → Disconnect and delete runtime**) và nhấn `Ctrl + C` ở Terminal máy cá nhân.
+
+---
+
+## 5. Hướng dẫn cài đặt & tích hợp cho Backend Developer (Local GPU)
 
 ### Yêu cầu phần cứng
 - **GPU NVIDIA tối thiểu 16 GB VRAM** (Tesla T4, RTX 4060 Ti 16GB, L4, hoặc A100).
@@ -168,7 +201,7 @@ curl -X POST "http://localhost:8000/api/v1/summarize-text" \
 
 ---
 
-## 5. Sử dụng qua dòng lệnh (CLI) & Tái lập huấn luyện
+## 6. Sử dụng qua dòng lệnh (CLI) & Tái lập huấn luyện
 
 ### Chạy suy luận trực tiếp bằng CLI
 ```bash
@@ -194,7 +227,7 @@ python cli.py --mode eval         # Đánh giá 3 giai đoạn trên 200 trang P
 
 ---
 
-## 6. Nhóm thực hiện, Ghi nhận & Giấy phép
+## 7. Nhóm thực hiện, Ghi nhận & Giấy phép
 
 ### Thành viên nhóm (ĐHBK Hà Nội — SOICT)
 | Họ và tên | MSSV |
